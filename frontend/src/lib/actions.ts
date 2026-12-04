@@ -9,7 +9,7 @@ const ADMIN_SECRET = process.env.ADMIN_API_SECRET || "tfl_master_internal_admin_
 
 // In-Memory Edge Cache for Cloudflare D1
 const d1MemoryCache = new Map<string, { data: any; expiry: number; staleFallback: any }>();
-const D1_CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes fresh cache
+const D1_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes fresh cache
 
 // Helper for Cloudflare D1 Direct Query (100% Free, Unlimited Egress)
 export async function tryFetchFromD1(endpoint: string) {
@@ -118,7 +118,7 @@ export async function tryFetchFromD1(endpoint: string) {
 
 // In-Memory Edge Cache to eliminate 99% of Supabase Egress
 const supabaseMemoryCache = new Map<string, { data: any; expiry: number; staleFallback: any }>();
-const SUPABASE_CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes fresh cache
+const SUPABASE_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes fresh cache
 
 // Helper for Supabase PostgREST direct query with High-Efficiency Caching
 export async function tryFetchFromSupabase(endpoint: string) {
@@ -301,7 +301,7 @@ export async function apiFetch(endpoint: string, options: any = {}) {
       fetchOptions.cache = 'no-store';
     } else if (isGet) {
       // Stale-While-Revalidate best practice for high-traffic news portals
-      fetchOptions.next = { revalidate: 60, tags: ['news-cache'] };
+      fetchOptions.next = { revalidate: 300, tags: ['news-cache'] };
     } else {
       fetchOptions.cache = 'no-store';
     }

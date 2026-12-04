@@ -9,14 +9,18 @@ export async function GET(
   const endpoint = `/${path.join("/")}${req.nextUrl.search}`;
 
   try {
+    const cacheHeaders = {
+      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+    };
+
     const data = await tryFetchFromD1(endpoint);
     if (data !== null) {
-      return NextResponse.json(data);
+      return NextResponse.json(data, { headers: cacheHeaders });
     }
 
     const sbData = await tryFetchFromSupabase(endpoint);
     if (sbData !== null) {
-      return NextResponse.json(sbData);
+      return NextResponse.json(sbData, { headers: cacheHeaders });
     }
 
     return NextResponse.json(

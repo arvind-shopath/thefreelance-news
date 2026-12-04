@@ -10,7 +10,7 @@ export const metadata = {
   description: "तस्वीरों और मुख्य हाइलाइट्स के साथ देश, मौसम, तकनीक, सिनेमा और लाइफस्टाइल की रोचक कहानियाँ।",
 };
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export default async function WebStoriesArchivePage() {
   const db = await getDb();

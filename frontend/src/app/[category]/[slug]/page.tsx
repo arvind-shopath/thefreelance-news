@@ -26,7 +26,7 @@ import ContextualReadMore from "@/components/post/ContextualReadMore";
 import MobileReadNextPrompt from "@/components/post/MobileReadNextPrompt";
 
 // News Portal Best Practice: 60s Edge ISR Caching for Instant Page Transitions
-export const revalidate = 60;
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ category: string, slug: string }> }): Promise<Metadata> {
   const { category, slug } = await params;

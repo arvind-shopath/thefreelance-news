@@ -11,7 +11,7 @@ export const metadata = {
   description: "सोशल मीडिया और देश के जनमानस में छाए प्रमुख मुद्दे, विश्लेषण और एक्सक्लूसिव रिपोर्ट्स।",
 };
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export default async function TrendingPage() {
   const db = await getDb();

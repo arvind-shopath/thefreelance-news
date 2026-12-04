@@ -24,7 +24,7 @@ const ElectionResultsSection = dynamic(() => import("@/components/election/Elect
 
 
 // News Portal Best Practice: 60s ISR with On-Demand Revalidation
-export const revalidate = 60;
+export const revalidate = 300;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://news.thefreelance.in";
 

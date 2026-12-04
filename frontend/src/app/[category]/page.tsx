@@ -11,7 +11,7 @@ import NativeBannerAd from "@/components/ads/NativeBannerAd";
 import PostViews, { getPostViews } from "@/components/common/PostViews";
 
 // News Portal Best Practice: 60s Edge ISR Caching for Instant Page Transitions
-export const revalidate = 60;
+export const revalidate = 300;
 
 const categoryConfig: Record<string, { title: string, color: string, icon: string }> = {
   national: { title: "देश", color: "#2563eb", icon: "🇮🇳" },

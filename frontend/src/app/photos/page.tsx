@@ -11,7 +11,7 @@ export const metadata = {
   description: "तस्वीरों में देश और दुनिया। प्रमुख शहरों, ऐतिहासिक धरोहरों, खेल और सिनेमा की चुनिंदा तस्वीरें।",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function PhotosArchivePage() {
   const db = await getDb();

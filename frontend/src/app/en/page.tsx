@@ -23,7 +23,7 @@ const EducationSection   = dynamic(() => import("@/components/home/EducationSect
 const StateCategorySection = dynamic(() => import("@/components/home/StateCategorySection"), { ssr: true });
 
 // News Portal Best Practice: 60s Edge ISR Caching for Instant Page Transitions
-export const revalidate = 60;
+export const revalidate = 300;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://news.thefreelance.in";
 

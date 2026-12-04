@@ -6,7 +6,7 @@ import { apiFetch, getArticlePageData } from "@/lib/actions";
 import Header from "@/components/layout/Header";
 
 // News Portal Best Practice: 60s Edge ISR Caching for Instant Page Transitions
-export const revalidate = 60;
+export const revalidate = 300;
 import PhotoGalleryPost from "@/components/post/PhotoGalleryPost";
 import ArticleCoverImage from "@/components/post/ArticleCoverImage";
 import SocialEmbedLoader from "@/components/post/SocialEmbedLoader";
