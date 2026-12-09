@@ -101,9 +101,15 @@ export async function tryFetchFromD1(endpoint: string) {
     }
 
     if (result !== null) {
+      const isStaticMeta =
+        endpoint.startsWith('/categories') ||
+        endpoint.startsWith('/homepage/sections') ||
+        endpoint.startsWith('/ads') ||
+        endpoint.startsWith('/feeds/horoscope');
+      const ttlMs = isStaticMeta ? 30 * 60 * 1000 : D1_CACHE_TTL_MS;
       d1MemoryCache.set(endpoint, {
         data: result,
-        expiry: Date.now() + D1_CACHE_TTL_MS,
+        expiry: Date.now() + ttlMs,
         staleFallback: result,
       });
       return result;
@@ -323,6 +329,11 @@ export async function apiFetch(endpoint: string, options: any = {}) {
       return null;
     }
 
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      if (!isGet) throw new Error('Backend returned non-JSON response');
+      return null;
+    }
     return await res.json();
   } catch (e: any) {
     console.error(`Fetch Error [${endpoint}]:`, e);
@@ -375,10 +386,6 @@ export async function getDb(lang: 'hi' | 'en' = 'hi') {
     'world',
   ];
 
-  const categoryPromises = GUARANTEED_CATEGORIES.map(cat =>
-    apiFetch(`/articles?compact=true&category=${cat}&limit=10&lang=${lang}`)
-  );
-
   const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
   const [
@@ -389,16 +396,14 @@ export async function getDb(lang: 'hi' | 'en' = 'hi') {
     ads,
     visualStoriesData,
     photoGalleriesData,
-    ...categoryFeeds
   ] = await Promise.all([
-    apiFetch(`/articles?compact=true&limit=160&lang=${lang}`), // Compact payloads safely bypass Next.js cache limit
+    apiFetch(`/articles?compact=true&limit=250&lang=${lang}`), // Single primary query saves D1 row reads
     apiFetch(`/articles?compact=true&limit=25&sortBy=views&startDate=${oneDayAgo}&lang=${lang}`), // Guaranteed 24h most viewed
     apiFetch("/categories"),
     apiFetch("/homepage/sections"),
     apiFetch("/ads"),
     apiFetch(`/articles?postType=visual-story&limit=15&lang=${lang}`),
     apiFetch(`/articles?postType=gallery&limit=30&lang=${lang}`),
-    ...categoryPromises
   ]);
 
   const rawPosts = articles?.data || [];
@@ -407,11 +412,25 @@ export async function getDb(lang: 'hi' | 'en' = 'hi') {
   for (const p of rawPosts) postMap.set(p.id, p);
   for (const p of topViewedPosts) postMap.set(p.id, p);
 
-  // Guarantee all homepage category sections have fresh, available candidates
-  for (const catFeed of categoryFeeds) {
-    const catPosts = catFeed?.data || [];
-    for (const p of catPosts) {
-      if (!postMap.has(p.id)) postMap.set(p.id, p);
+  // Only query individual categories that have fewer than 5 posts in the primary 250-post batch
+  if (rawPosts.length > 0) {
+    const categoryCounts = new Map<string, number>();
+    for (const p of postMap.values()) {
+      if (p.categoryStr) {
+        categoryCounts.set(p.categoryStr, (categoryCounts.get(p.categoryStr) || 0) + 1);
+      }
+    }
+    const missingCategories = GUARANTEED_CATEGORIES.filter(cat => (categoryCounts.get(cat) || 0) < 5);
+    if (missingCategories.length > 0) {
+      const categoryFeeds = await Promise.all(
+        missingCategories.map(cat => apiFetch(`/articles?compact=true&category=${cat}&limit=8&lang=${lang}`))
+      );
+      for (const catFeed of categoryFeeds) {
+        const catPosts = catFeed?.data || [];
+        for (const p of catPosts) {
+          if (!postMap.has(p.id)) postMap.set(p.id, p);
+        }
+      }
     }
   }
 

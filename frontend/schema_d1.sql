@@ -90,3 +90,7 @@ CREATE INDEX IF NOT EXISTS idx_post_categoryStr ON Post(categoryStr);
 CREATE INDEX IF NOT EXISTS idx_post_createdAt ON Post(createdAt);
 CREATE INDEX IF NOT EXISTS idx_post_postType ON Post(postType);
 CREATE INDEX IF NOT EXISTS idx_post_isPublished ON Post(isPublished);
+CREATE INDEX IF NOT EXISTS idx_post_pub_en_created ON Post(isPublished, isEnglishOnly, createdAt DESC);
+CREATE INDEX IF NOT EXISTS idx_post_pub_cat_en_created ON Post(isPublished, categoryStr, isEnglishOnly, createdAt DESC);
+CREATE INDEX IF NOT EXISTS idx_post_pub_type_created ON Post(isPublished, postType, createdAt DESC);
+CREATE INDEX IF NOT EXISTS idx_post_pub_views ON Post(isPublished, views DESC);
